@@ -1,1 +1,16 @@
-a list of things Git's camera must never photograph, such as your secrets file, the toolbox folder and temporary files. This is how you avoid repeating the API-key leak.
+# Python cache files
+__pycache__/
+*.pyc
+
+# Virtual environment (the toolbox) - never upload
+.venv/
+
+# Secrets - NEVER upload
+.env
+
+# Local database files
+*.db
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
