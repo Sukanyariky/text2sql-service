@@ -60,7 +60,7 @@ def show_answer(answer: dict) -> None:
 # ---------- Page layout ----------
 st.set_page_config(page_title="Text-to-SQL Assistant")
 st.title("Text-to-SQL Assistant")
-st.caption("Ask questions about the sales data in plain English.")
+st.caption("Ask questions about the supply-chain data in plain English.")
 
 with st.sidebar:
     st.subheader("Backend status")
