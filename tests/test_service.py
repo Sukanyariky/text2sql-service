@@ -1,5 +1,6 @@
 """Tests the full pipeline with a fake LLM and a temporary database."""
 
+import asyncio
 import sqlite3
 
 import pytest
@@ -17,7 +18,7 @@ class FakeLLM(LLMClient):
     def __init__(self, reply: str) -> None:
         self.reply = reply
 
-    def generate(self, prompt: str) -> str:
+    async def generate(self, prompt: str) -> str:
         return self.reply
 
 
@@ -42,7 +43,7 @@ def test_question_returns_rows(tmp_path):
         tmp_path,
         "SELECT region, SUM(sales) AS total FROM sales GROUP BY region ORDER BY region",
     )
-    answer = service.ask("Total sales by region?")
+    answer = asyncio.run(service.ask("Total sales by region?"))
     assert answer.result.columns == ["region", "total"]
     assert answer.result.rows == [["East", 1000.0], ["West", 500.0]]
 
@@ -50,4 +51,4 @@ def test_question_returns_rows(tmp_path):
 def test_unsafe_sql_from_model_is_blocked(tmp_path):
     service = make_service(tmp_path, "DROP TABLE sales")
     with pytest.raises(UnsafeSQLError):
-        service.ask("Delete everything")
+        asyncio.run(service.ask("Delete everything"))

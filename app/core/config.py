@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:3b"
     llm_timeout_seconds: float = 120.0
+    llm_max_attempts: int = 3          # 1 try + up to 2 retries
+    llm_retry_backoff_seconds: float = 1.0
     database_url: str = "sqlite:///file:data/sales.db?mode=ro&uri=true"
     sql_dialect: str = "sqlite"
     max_rows: int = 200
