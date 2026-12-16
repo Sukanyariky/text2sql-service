@@ -20,7 +20,7 @@ class FakeService:
     def __init__(self, error: Exception | None = None) -> None:
         self.error = error
 
-    def ask(self, question: str) -> TextToSQLAnswer:
+    async def ask(self, question: str) -> TextToSQLAnswer:
         if self.error:
             raise self.error
         return TextToSQLAnswer(

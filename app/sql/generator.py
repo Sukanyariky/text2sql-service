@@ -36,10 +36,10 @@ class SQLGenerator:
         self._llm = llm            # injected: any LLMClient works, real or fake
         self._dialect = dialect    # SQLite now, PostgreSQL in Phase 4
 
-    def generate(self, question: str, schema: str) -> str:
+    async def generate(self, question: str, schema: str) -> str:
         """The full job: prompt -> model -> clean SQL."""
         prompt = self.build_prompt(question, schema)
-        raw_reply = self._llm.generate(prompt)
+        raw_reply = await self._llm.generate(prompt)
         return self.clean_sql(raw_reply)
 
     def build_prompt(self, question: str, schema: str) -> str:

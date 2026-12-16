@@ -37,12 +37,12 @@ def ready(settings: Settings = Depends(get_settings)) -> JSONResponse:
     response_model=QueryResponse,
     dependencies=[Depends(require_api_key)],   # key required for this endpoint only
 )
-def query(
+async def query(
     request: QueryRequest,
     service: TextToSQLService = Depends(get_service),
 ) -> QueryResponse:
     """Answer a natural-language question with SQL and its results."""
-    answer = service.ask(request.question)
+    answer = await service.ask(request.question)
     return QueryResponse(
         question=answer.question,
         sql=answer.sql,
