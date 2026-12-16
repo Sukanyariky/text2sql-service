@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///file:data/sales.db?mode=ro&uri=true"
     sql_dialect: str = "sqlite"
     max_rows: int = 200
+    api_key: str = ""   # empty = protection off (local development only)
 
 
 @lru_cache
