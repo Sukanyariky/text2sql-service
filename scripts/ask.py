@@ -3,7 +3,8 @@
 Usage:  python -m scripts.ask "Which region has the highest total sales?"
 """
 
-import sys import asyncio
+import sys 
+import asyncio
 
 from app.core.config import get_settings
 from app.services.factory import build_text_to_sql_service
