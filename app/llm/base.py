@@ -8,12 +8,8 @@ class LLMError(Exception):
 
 
 class LLMClient(ABC):
-    """Abstract 'socket' for language models.
-
-    Any provider (Ollama, a hosted API, a fake one for tests) must implement
-    generate(). The rest of the app depends only on this class.
-    """
+    """Abstract 'socket' for language models (async)."""
 
     @abstractmethod
-    def generate(self, prompt: str) -> str:
+    async def generate(self, prompt: str) -> str:
         """Send a prompt to the model and return its text reply."""

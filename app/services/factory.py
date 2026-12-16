@@ -14,6 +14,8 @@ def build_text_to_sql_service(settings: Settings) -> TextToSQLService:
         base_url=settings.ollama_base_url,
         model=settings.ollama_model,
         timeout_seconds=settings.llm_timeout_seconds,
+        max_attempts=settings.llm_max_attempts,
+        backoff_seconds=settings.llm_retry_backoff_seconds,
     )
     database = DatabaseClient(settings.database_url, max_rows=settings.max_rows)
 
