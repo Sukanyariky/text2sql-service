@@ -44,3 +44,44 @@ def test_unapproved_table_is_rejected():
 def test_text_that_is_not_sql_is_rejected():
     with pytest.raises(UnsafeSQLError):
         validator.validate("this is not sql at all")
+
+
+# ---------- PostgreSQL-specific checks ----------
+
+pg_validator = SQLValidator(allowed_tables={"sales"}, dialect="postgres")
+
+
+def test_normal_analytics_functions_are_allowed():
+    sql = "SELECT region, COUNT(*), ROUND(AVG(sales), 2), MAX(sales) FROM sales GROUP BY region"
+    assert pg_validator.validate(sql) == sql
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT pg_sleep(10)",
+        "SELECT pg_read_file('/etc/passwd')",
+        "SELECT current_setting('data_directory')",
+        "SELECT * FROM sales WHERE region = (SELECT pg_terminate_backend(1)::text)",
+    ],
+)
+def test_dangerous_functions_are_rejected(sql):
+    with pytest.raises(UnsafeSQLError):
+        pg_validator.validate(sql)
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT * FROM pg_catalog.pg_user",
+        "SELECT table_name FROM information_schema.tables",
+    ],
+)
+def test_system_schemas_are_rejected(sql):
+    with pytest.raises(UnsafeSQLError):
+        pg_validator.validate(sql)
+
+
+def test_select_into_is_rejected():
+    with pytest.raises(UnsafeSQLError):
+        pg_validator.validate("SELECT * INTO backup_sales FROM sales")
