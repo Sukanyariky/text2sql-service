@@ -26,4 +26,5 @@ def build_text_to_sql_service(settings: Settings) -> TextToSQLService:
             dialect=settings.sql_dialect,
         ),
         database=database,
+        model_name=settings.ollama_model,
     )
