@@ -4,7 +4,7 @@ import re
 
 from app.llm.base import LLMClient
 
-PROMPT_VERSION = "v1"   # bump this whenever the prompt text changes
+PROMPT_VERSION = "v2"   # bump this whenever the prompt text changes
 
 PROMPT_TEMPLATE = """You are a text-to-SQL assistant.
 
@@ -15,6 +15,7 @@ Schema:
 Rules:
 - Write exactly one SELECT query that answers the question.
 - Use only the tables and columns listed in the schema.
+- When a column lists its values, use exactly one of those values (they are case-sensitive).
 - Never modify data (no INSERT, UPDATE, DELETE, DROP, ALTER or CREATE).
 - Return only the SQL query, with no explanation and no Markdown.
 
