@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     sql_dialect: str = "sqlite"
     max_rows: int = 200
     api_key: str = ""   # empty = protection off (local development only)
+    log_level: str = "INFO"
 
 
 @lru_cache
