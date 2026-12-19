@@ -4,7 +4,7 @@ from app.core.config import get_settings
 from app.db.client import DatabaseClient, DatabaseError
 
 settings = get_settings()
-db = DatabaseClient(settings.database_url, max_rows=3)   # tiny limit, to see truncation
+db = DatabaseClient(settings.database_url, max_rows=3)  # tiny limit, to see truncation
 
 print("Tables:", db.table_names())
 print("\nSchema:\n" + db.get_schema())

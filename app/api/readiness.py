@@ -15,7 +15,7 @@ def database_ready(database_url: str) -> bool:
     except SQLAlchemyError:
         return False
     finally:
-        engine.dispose()   # close the test connection
+        engine.dispose()  # close the test connection
 
 
 def llm_ready(ollama_base_url: str) -> bool:

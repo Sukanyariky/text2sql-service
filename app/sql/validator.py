@@ -7,16 +7,31 @@ from sqlglot.errors import ParseError
 # Operations that change data or structure. Looked up by name because a few
 # names differ between sqlglot versions; any that don't exist are skipped.
 _FORBIDDEN_NAMES = (
-    "Insert", "Update", "Delete", "Merge", "Drop", "Create",
-    "Alter", "AlterTable", "TruncateTable", "Command", "Into",
+    "Insert",
+    "Update",
+    "Delete",
+    "Merge",
+    "Drop",
+    "Create",
+    "Alter",
+    "AlterTable",
+    "TruncateTable",
+    "Command",
+    "Into",
 )
 _FORBIDDEN = tuple(getattr(exp, n) for n in _FORBIDDEN_NAMES if hasattr(exp, n))
 
 # Functions a data question never needs: server control, file access, remote links.
 _BLOCKED_FUNCTION_PREFIXES = ("pg_",)
 _BLOCKED_FUNCTIONS = {
-    "dblink", "dblink_exec", "lo_import", "lo_export",
-    "set_config", "current_setting", "query_to_xml", "table_to_xml",
+    "dblink",
+    "dblink_exec",
+    "lo_import",
+    "lo_export",
+    "set_config",
+    "current_setting",
+    "query_to_xml",
+    "table_to_xml",
 }
 _ALLOWED_SCHEMAS = {"", "public"}
 
@@ -27,7 +42,7 @@ class UnsafeSQLError(Exception):
 
 def _function_name(func: exp.Func) -> str:
     """The lower-case name of a function call in the SQL tree."""
-    if isinstance(func, exp.Anonymous):          # functions sqlglot doesn't know by name
+    if isinstance(func, exp.Anonymous):  # functions sqlglot doesn't know by name
         return func.name.lower()
     return func.sql_name().lower()
 

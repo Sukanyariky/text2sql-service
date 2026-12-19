@@ -16,8 +16,8 @@ ROWS = [
     ("Monitor", 650, "South"),
 ]
 
-DB_PATH.parent.mkdir(exist_ok=True)          # create the data/ folder if missing
-with sqlite3.connect(DB_PATH) as conn:       # normal (writable) connection, setup only
+DB_PATH.parent.mkdir(exist_ok=True)  # create the data/ folder if missing
+with sqlite3.connect(DB_PATH) as conn:  # normal (writable) connection, setup only
     conn.execute("DROP TABLE IF EXISTS sales")
     conn.execute("CREATE TABLE sales (product TEXT, sales REAL, region TEXT)")
     conn.executemany("INSERT INTO sales VALUES (?, ?, ?)", ROWS)

@@ -17,7 +17,7 @@ class OllamaClient(LLMClient):
         timeout_seconds: float,
         max_attempts: int = 3,
         backoff_seconds: float = 1.0,
-        transport: httpx.AsyncBaseTransport | None = None,   # tests can inject a fake
+        transport: httpx.AsyncBaseTransport | None = None,  # tests can inject a fake
     ) -> None:
         self._url = f"{base_url.rstrip('/')}/api/generate"
         self._model = model
@@ -60,9 +60,7 @@ class OllamaClient(LLMClient):
                     response = await client.post(self._url, json=payload)
             except httpx.TimeoutException as exc:
                 # Not retried: the model already took the full timeout.
-                raise LLMError(
-                    f"Model did not respond within {self._timeout} seconds."
-                ) from exc
+                raise LLMError(f"Model did not respond within {self._timeout} seconds.") from exc
             except httpx.TransportError as exc:
                 # Connection problems: worth another try, unless this was the last one.
                 if is_last_attempt:
@@ -71,13 +69,11 @@ class OllamaClient(LLMClient):
                 continue
 
             if response.status_code >= 500 and not is_last_attempt:
-                await asyncio.sleep(self._backoff * attempt)   # server hiccup: retry
+                await asyncio.sleep(self._backoff * attempt)  # server hiccup: retry
                 continue
             if response.status_code >= 400:
                 # 4xx (e.g. model not found) or the final 5xx: give up with a clear error.
-                raise LLMError(
-                    f"Model server returned an error (status {response.status_code})."
-                )
+                raise LLMError(f"Model server returned an error (status {response.status_code}).")
             return response
 
-        raise LLMError("Could not reach the model server.")   # safety net
+        raise LLMError("Could not reach the model server.")  # safety net

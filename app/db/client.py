@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 
-_MAX_SAMPLE_VALUES = 10   # only list values for columns with this many or fewer
+_MAX_SAMPLE_VALUES = 10  # only list values for columns with this many or fewer
 
 
 class DatabaseError(Exception):
@@ -89,7 +89,7 @@ class DatabaseClient:
             )
         ).fetchall()
         if len(rows) > _MAX_SAMPLE_VALUES:
-            return []   # too many values (e.g. product names): don't list them
+            return []  # too many values (e.g. product names): don't list them
         return sorted(str(row[0]) for row in rows)
 
     def run_query(self, sql: str) -> QueryResult:

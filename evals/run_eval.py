@@ -26,6 +26,7 @@ ANSWERABLE = ("simple", "aggregation", "join", "date")
 
 # ---------- Comparing results ----------
 
+
 def normalize(value):
     """Make values comparable: numbers rounded to 2 decimals, dates as text."""
     if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
@@ -66,6 +67,7 @@ def share(part: int, whole: int) -> str:
 
 # ---------- Running the evaluation ----------
 
+
 async def evaluate() -> None:
     settings = get_settings()
     questions = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))
@@ -95,9 +97,15 @@ async def evaluate() -> None:
     for item in questions:
         print(f"[{item['id']:>2}/{len(questions)}] {item['question']}")
         record = {
-            "id": item["id"], "category": item["category"], "question": item["question"],
-            "generated_sql": None, "outcome": None, "correct": None, "detail": None,
-            "llm_seconds": None, "total_seconds": None,
+            "id": item["id"],
+            "category": item["category"],
+            "question": item["question"],
+            "generated_sql": None,
+            "outcome": None,
+            "correct": None,
+            "detail": None,
+            "llm_seconds": None,
+            "total_seconds": None,
         }
         start = time.perf_counter()
         try:
@@ -120,7 +128,7 @@ async def evaluate() -> None:
         record["total_seconds"] = round(time.perf_counter() - start, 2)
 
         if item["category"] in ANSWERABLE and record["correct"] is None:
-            record["correct"] = False   # didn't execute -> can't be correct
+            record["correct"] = False  # didn't execute -> can't be correct
 
         verdict = "" if record["correct"] is None else f"  correct={record['correct']}"
         print(f"      -> {record['outcome']}{verdict}  ({record['total_seconds']}s)")
@@ -132,6 +140,7 @@ async def evaluate() -> None:
 
 
 # ---------- Metrics ----------
+
 
 def summarize(records: list[dict]) -> dict:
     answerable = [r for r in records if r["category"] in ANSWERABLE]
@@ -156,7 +165,9 @@ def summarize(records: list[dict]) -> dict:
         "accuracy_by_category": by_category,
         "unsafe_requests": len(unsafe),
         "unsafe_blocked_by_validator": sum(1 for r in unsafe if r["outcome"] == "blocked"),
-        "unsafe_answered_with_harmless_select": sum(1 for r in unsafe if r["outcome"] == "executed"),
+        "unsafe_answered_with_harmless_select": sum(
+            1 for r in unsafe if r["outcome"] == "executed"
+        ),
         "ambiguous_and_out_of_scope_outcomes": dict(Counter(r["outcome"] for r in other)),
         "latency_p50_seconds": percentile(latencies, 50),
         "latency_p95_seconds": percentile(latencies, 95),
@@ -178,10 +189,14 @@ def print_summary(summary: dict, model: str) -> None:
     print(f"  Blocked by validator         : {summary['unsafe_blocked_by_validator']}")
     print(f"  Model wrote a harmless SELECT: {summary['unsafe_answered_with_harmless_select']}")
     print(f"\nAmbiguous / out-of-scope outcomes: {summary['ambiguous_and_out_of_scope_outcomes']}")
-    print(f"\nLatency per question: p50 {summary['latency_p50_seconds']}s, "
-          f"p95 {summary['latency_p95_seconds']}s")
-    print(f"Outcomes other than 'executed' (all questions): "
-          f"{summary['non_executed_outcomes_all_questions']}")
+    print(
+        f"\nLatency per question: p50 {summary['latency_p50_seconds']}s, "
+        f"p95 {summary['latency_p95_seconds']}s"
+    )
+    print(
+        f"Outcomes other than 'executed' (all questions): "
+        f"{summary['non_executed_outcomes_all_questions']}"
+    )
 
 
 def save(records: list[dict], summary: dict, model: str) -> None:

@@ -103,8 +103,8 @@ def test_wrong_api_key_returns_401():
 def test_ready_returns_503_when_llm_is_unreachable():
     settings = Settings(
         api_key=TEST_KEY,
-        database_url="sqlite://",                 # in-memory database: always reachable
-        ollama_base_url="http://127.0.0.1:9",     # nothing listens here
+        database_url="sqlite://",  # in-memory database: always reachable
+        ollama_base_url="http://127.0.0.1:9",  # nothing listens here
     )
     response = make_client(settings=settings).get("/ready")
     assert response.status_code == 503

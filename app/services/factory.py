@@ -22,7 +22,7 @@ def build_text_to_sql_service(settings: Settings) -> TextToSQLService:
     return TextToSQLService(
         generator=SQLGenerator(llm, dialect=settings.sql_dialect),
         validator=SQLValidator(
-            allowed_tables=database.table_names(),   # allowlist = real tables
+            allowed_tables=database.table_names(),  # allowlist = real tables
             dialect=settings.sql_dialect,
         ),
         database=database,

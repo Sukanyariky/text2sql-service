@@ -57,12 +57,12 @@ class TextToSQLService:
             sql = await self._generator.generate(question, schema)
             details["llm_ms"] = _ms_since(step)
 
-            details["sql_validation"] = "rejected"      # assume the worst until it passes
+            details["sql_validation"] = "rejected"  # assume the worst until it passes
             safe_sql = self._validator.validate(sql)
             details["sql_validation"] = "passed"
 
             step = time.perf_counter()
-            details["execution"] = "failed"              # assume the worst until it succeeds
+            details["execution"] = "failed"  # assume the worst until it succeeds
             result = await asyncio.to_thread(self._database.run_query, safe_sql)
             details["db_ms"] = _ms_since(step)
             details["execution"] = "succeeded"
