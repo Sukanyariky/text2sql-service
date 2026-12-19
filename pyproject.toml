@@ -1,0 +1,13 @@
+# Project tool settings
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+# E/W = style errors, F = real bugs (undefined names, unused imports, syntax), I = import order
+select = ["E", "W", "F", "I"]
+ignore = ["E501"]   # long lines: the formatter handles wrapping
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

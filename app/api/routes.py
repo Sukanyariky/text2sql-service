@@ -35,7 +35,7 @@ def ready(settings: Settings = Depends(get_settings)) -> JSONResponse:
 @router.post(
     "/api/v1/query",
     response_model=QueryResponse,
-    dependencies=[Depends(require_api_key)],   # key required for this endpoint only
+    dependencies=[Depends(require_api_key)],  # key required for this endpoint only
 )
 async def query(
     request: QueryRequest,
