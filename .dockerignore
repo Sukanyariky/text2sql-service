@@ -1,0 +1,12 @@
+# Never send these into an image
+.env
+.venv
+.git
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+data
+evals/results
+tests
+postgres
