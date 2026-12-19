@@ -1,4 +1,4 @@
-# Local development stack. Run with:  docker compose up -d
+# Full local stack. Run with:  docker compose up -d --build
 services:
   db:
     image: postgres:17
@@ -9,15 +9,51 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD}
       APP_READER_PASSWORD: ${APP_READER_PASSWORD}
     ports:
-      - "127.0.0.1:5432:5432"          # reachable from this computer only
+      - "127.0.0.1:5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data          # keeps data across restarts
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro   # setup scripts (first start only)
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d supply_chain"]
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    image: text2sql-api:local
+    container_name: text2sql-api
+    environment:
+      DATABASE_URL: postgresql+psycopg://app_reader:${APP_READER_PASSWORD}@db:5432/supply_chain
+      SQL_DIALECT: postgres
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+      API_KEY: ${API_KEY}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: text2sql-frontend:local
+    container_name: text2sql-frontend
+    environment:
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY}
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:
