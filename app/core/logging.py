@@ -10,9 +10,10 @@ from datetime import datetime, timezone
 request_id_var: ContextVar[str] = ContextVar("request_id", default="-")
 
 # Attributes every log record has anyway; anything else was passed in via extra={...}.
-_STANDARD_ATTRS = set(
-    logging.LogRecord("x", logging.INFO, "x", 0, "x", None, None).__dict__
-) | {"message", "asctime"}
+_STANDARD_ATTRS = set(logging.LogRecord("x", logging.INFO, "x", 0, "x", None, None).__dict__) | {
+    "message",
+    "asctime",
+}
 
 
 class JsonFormatter(logging.Formatter):
@@ -28,7 +29,7 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
             "request_id": request_id_var.get(),
         }
-        for key, value in record.__dict__.items():   # add the extra={...} fields
+        for key, value in record.__dict__.items():  # add the extra={...} fields
             if key not in _STANDARD_ATTRS and not key.startswith("_"):
                 entry[key] = value
         if record.exc_info:
@@ -43,5 +44,5 @@ def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(level.upper())
-    logging.getLogger("uvicorn.access").disabled = True   # our middleware logs requests instead
-    logging.getLogger("httpx").setLevel(logging.WARNING)   # hide routine HTTP-call logs
+    logging.getLogger("uvicorn.access").disabled = True  # our middleware logs requests instead
+    logging.getLogger("httpx").setLevel(logging.WARNING)  # hide routine HTTP-call logs

@@ -10,7 +10,7 @@ import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
-load_dotenv()   # read API_URL and API_KEY from .env
+load_dotenv()  # read API_URL and API_KEY from .env
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/")
 API_KEY = os.getenv("API_KEY", "")
 
@@ -30,7 +30,10 @@ def ask_api(question: str) -> dict:
     try:
         body = response.json()
     except ValueError:
-        return {"ok": False, "message": f"Unexpected reply from the API (status {response.status_code})."}
+        return {
+            "ok": False,
+            "message": f"Unexpected reply from the API (status {response.status_code}).",
+        }
 
     if response.status_code == 200:
         return {"ok": True, **body}
@@ -72,7 +75,7 @@ with st.sidebar:
 
 # Remember the conversation while the page stays open.
 if "history" not in st.session_state:
-    st.session_state.history = []   # list of (question, answer) pairs
+    st.session_state.history = []  # list of (question, answer) pairs
 
 for past_question, past_answer in st.session_state.history:
     with st.chat_message("user"):

@@ -13,15 +13,15 @@ logger = logging.getLogger("app.request")
 
 async def request_logging_middleware(request: Request, call_next):
     """Runs around every request: assign an ID, time it, log a summary."""
-    incoming_id = request.headers.get("X-Request-ID", "")[:64]   # reuse caller's ID if given
+    incoming_id = request.headers.get("X-Request-ID", "")[:64]  # reuse caller's ID if given
     request_id = incoming_id or uuid.uuid4().hex[:12]
     token = request_id_var.set(request_id)
     start = time.perf_counter()
-    status_code = 500                                             # if something crashes
+    status_code = 500  # if something crashes
     try:
-        response = await call_next(request)                       # run the actual endpoint
+        response = await call_next(request)  # run the actual endpoint
         status_code = response.status_code
-        response.headers["X-Request-ID"] = request_id              # give the ID back to the caller
+        response.headers["X-Request-ID"] = request_id  # give the ID back to the caller
         return response
     finally:
         logger.info(

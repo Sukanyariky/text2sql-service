@@ -1,0 +1,45 @@
+# Continuous Integration: runs on every pull request and push to dev/main.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (Ruff)
+        run: ruff check .
+
+      - name: Format check (Ruff)
+        run: ruff format --check .
+
+      - name: Tests (pytest)
+        run: python -m pytest -v
+
+      - name: Dependency vulnerability scan (report only)
+        continue-on-error: true
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements-api.txt
+
+      - name: Docker images still build
+        run: |
+          docker build -f Dockerfile.api -t text2sql-api:ci .
+          docker build -f Dockerfile.frontend -t text2sql-frontend:ci .
