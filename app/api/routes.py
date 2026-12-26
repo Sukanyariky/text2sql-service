@@ -23,7 +23,7 @@ def ready(settings: Settings = Depends(get_settings)) -> JSONResponse:
     """Readiness: can we actually answer questions right now?"""
     checks = {
         "database": database_ready(settings.database_url),
-        "llm": llm_ready(settings.ollama_base_url),
+        "llm": llm_ready(settings),
     }
     is_ready = all(checks.values())
     return JSONResponse(

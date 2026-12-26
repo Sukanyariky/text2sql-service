@@ -15,7 +15,7 @@ from pathlib import Path
 from app.core.config import get_settings
 from app.db.client import DatabaseClient, DatabaseError
 from app.llm.base import LLMError
-from app.llm.ollama_client import OllamaClient
+from app.services.factory import build_llm_client
 from app.sql.generator import PROMPT_VERSION, SQLGenerationError, SQLGenerator
 from app.sql.validator import SQLValidator, UnsafeSQLError
 
@@ -72,13 +72,7 @@ async def evaluate() -> None:
     settings = get_settings()
     questions = json.loads(QUESTIONS_FILE.read_text(encoding="utf-8"))
 
-    llm = OllamaClient(
-        base_url=settings.ollama_base_url,
-        model=settings.ollama_model,
-        timeout_seconds=settings.llm_timeout_seconds,
-        max_attempts=settings.llm_max_attempts,
-        backoff_seconds=settings.llm_retry_backoff_seconds,
-    )
+    llm = build_llm_client(settings)
     database = DatabaseClient(settings.database_url, max_rows=settings.max_rows)
     generator = SQLGenerator(llm, dialect=settings.sql_dialect)
     validator = SQLValidator(allowed_tables=database.table_names(), dialect=settings.sql_dialect)
@@ -135,8 +129,8 @@ async def evaluate() -> None:
         records.append(record)
 
     summary = summarize(records)
-    print_summary(summary, settings.ollama_model)
-    save(records, summary, settings.ollama_model)
+    print_summary(summary, llm.model_name)
+    save(records, summary, llm.model_name)
 
 
 # ---------- Metrics ----------
